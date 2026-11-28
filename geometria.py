@@ -1,10 +1,3 @@
-"""Datos geométricos y transformaciones (responsable: KEYLIN).
-
-ESQUELETO con las firmas acordadas. Sin GUI ni Tkinter.
-Formato de datos:  punto = (x, y)   segmento = ((x1, y1), (x2, y2))
-"""
-
-
 class Geometria:
     def __init__(self):
         self.puntos = []
@@ -12,25 +5,27 @@ class Geometria:
         self.factor_escala = 1.0
 
     def agregar_punto(self, x, y):
-        """Registrar el punto si x >= 0 y y >= 0. Devolver True/False."""
-        raise NotImplementedError  # TODO (Keylin)
+        if x >= 0 and y >= 0:
+            self.puntos.append((x, y))
+            return True
+        return False
 
     def agregar_segmento(self, punto1, punto2):
-        """Guardar los dos extremos como un segmento."""
-        raise NotImplementedError  # TODO (Keylin)
+        self.segmentos.append((punto1, punto2))
 
     def aplicar_escala(self, x, y, factor):
-        """Devolver (x*factor, y*factor)."""
-        raise NotImplementedError  # TODO (Keylin)
+        return (x * factor, y * factor)
 
     def obtener_puntos(self):
-        raise NotImplementedError  # TODO (Keylin)
+        return list(self.puntos)
 
     def obtener_segmentos(self):
-        raise NotImplementedError  # TODO (Keylin)
+        return list(self.segmentos)
 
     def limpiar(self):
-        raise NotImplementedError  # TODO (Keylin)
+        self.puntos = []
+        self.segmentos = []
 
     def establecer_escala(self, factor):
-        raise NotImplementedError  # TODO (Keylin)
+        if factor > 0:
+            self.factor_escala = factor
