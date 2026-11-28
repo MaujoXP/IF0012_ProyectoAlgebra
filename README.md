@@ -1,46 +1,3 @@
-<<<<<<< HEAD
-# IF0012 - Visualizador geométrico y calculadora de determinantes (Sarrus)
-
-Aplicación de escritorio desarrollada en grupo por **Mauricio, Keylin y Letyavi**
-para el curso IF0012. Integra, en una ventana con pestañas:
-
-1. **Visualizador geométrico 2D** del primer cuadrante: puntos con clic, segmentos
-   (dos clics), zoom con slider y dos paneles sincronizados.
-2. **Calculadora de determinantes 3x3** por la regla de Sarrus, mostrando el
-   procedimiento (productos principales y secundarios, sumas y resultado).
-
-## Lenguaje y bibliotecas
-
-- Python 3.9 o superior.
-- Solo biblioteca estándar: `tkinter` / `ttk` (Canvas incluido).
-- No se usan bibliotecas matemáticas externas para los procedimientos centrales.
-
-## Estructura de archivos
-
-```text
-IF0012_Proyecto/
-├── main.py                  # Punto de entrada
-├── interfaz.py              # Ventana principal, pestañas e integración
-├── geometria.py             # Datos geométricos y transformaciones
-├── visualizador.py          # Canvas, eventos, dibujado y slider
-├── determinantes.py         # Validación y regla de Sarrus
-├── vista_determinantes.py   # Campos, procedimiento y resultados
-└── README.md
-```
-
-| Archivo | Responsabilidad | Responsable |
-|---|---|---|
-| main.py | Punto de entrada | Mauricio |
-| interfaz.py | Ventana principal, pestañas e integración | Mauricio |
-| geometria.py | Datos geométricos y transformaciones | Keylin |
-| visualizador.py | Canvas, eventos, dibujado y slider | Keylin |
-| determinantes.py | Validación y regla de Sarrus | Letyavi |
-| vista_determinantes.py | Campos, procedimiento y resultados | Letyavi |
-| README.md | Documentación | Mauricio (todos aportan) |
-
-## Ejecución
-
-=======
 # Proyecto IF0012 - Álgebra Lineal
 
 ## Descripción
@@ -110,7 +67,6 @@ No se requiere la instalación de bibliotecas matemáticas externas para las fun
 2. Abrir una terminal en la carpeta raíz del proyecto.
 3. Ejecutar el siguiente comando:
 
->>>>>>> 63334caa392c1acb58b96afee82320f6bfc5b3ef
 ```bash
 python main.py
 ```
