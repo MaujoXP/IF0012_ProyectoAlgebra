@@ -31,8 +31,9 @@ $(x, y) \mapsto (kx, ky)$, donde $k$ es el factor seleccionado.
 ### Calculadora de determinantes
 
 Recibe los nueve valores de una matriz de orden 3 × 3, valida la entrada y
-presenta el procedimiento de cálculo mediante la regla de Sarrus. Los productos,
-las sumas y la resta final se implementan directamente en el proyecto:
+presenta un diagrama de la regla de Sarrus, el procedimiento paso a paso y el
+resultado. Los productos, las sumas y la resta final se implementan directamente
+en el proyecto:
 
 $$
 \det(A) = aei + bfg + cdh - ceg - bdi - afh

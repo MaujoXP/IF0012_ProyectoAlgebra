@@ -82,6 +82,17 @@ class VistaDeterminantes:
         )
         self.etiqueta_resultado.pack(pady=(0, 6))
 
+        marco_sarrus = ttk.LabelFrame(self.frame, text="Regla de Sarrus")
+        marco_sarrus.pack(pady=(0, 8))
+        self.canvas_sarrus = tkinter.Canvas(
+            marco_sarrus,
+            width=440,
+            height=126,
+            bg="white",
+            highlightthickness=0
+        )
+        self.canvas_sarrus.pack(padx=6, pady=4)
+
         # Area del procedimiento
         marco_texto = ttk.Frame(self.frame)
         marco_texto.pack(fill="both", expand=True)
@@ -130,6 +141,7 @@ class VistaDeterminantes:
             self.etiqueta_error.config(text=mensaje)
             self.etiqueta_resultado.config(text="")
             self._escribir("", borrar=True)
+            self.canvas_sarrus.delete("all")
             self.matriz_actual = None
             return
 
@@ -148,6 +160,7 @@ class VistaDeterminantes:
     def mostrar_matriz(self, matriz):
 
         self.matriz_actual = matriz
+        self.dibujar_sarrus(matriz)
 
         textos = []
 
@@ -249,6 +262,7 @@ class VistaDeterminantes:
         self._escribir("", borrar=True)
 
         self.matriz_actual = None
+        self.canvas_sarrus.delete("all")
 
         self.entradas[0].focus_set()
 
@@ -267,7 +281,86 @@ class VistaDeterminantes:
         self.texto.config(state="disabled")
 
     def dibujar_sarrus(self, matriz):
-        pass
+        """Dibuja la matriz extendida y las diagonales de la regla de Sarrus."""
+        self.canvas_sarrus.delete("all")
+
+        valores = [[str(valor) for valor in fila + fila[:2]] for fila in matriz]
+        ancho_texto = max(len(valor) for fila in valores for valor in fila)
+        ancho_celda = max(54, min(100, 14 + ancho_texto * 7))
+        alto_celda = 27
+        ancho_canvas = max(
+            int(self.canvas_sarrus.cget("width")),
+            5 * ancho_celda + 20
+        )
+        self.canvas_sarrus.configure(width=ancho_canvas)
+        x_inicio = (ancho_canvas - 5 * ancho_celda) / 2
+        y_inicio = 8
+        color_principal = "#218c5b"
+        color_secundaria = "#c0392b"
+
+        for fila in range(3):
+            for columna in range(5):
+                x1 = x_inicio + columna * ancho_celda
+                y1 = y_inicio + fila * alto_celda
+                self.canvas_sarrus.create_rectangle(
+                    x1, y1, x1 + ancho_celda, y1 + alto_celda,
+                    fill="white", outline="#bdc3c7"
+                )
+
+        for columna in range(3):
+            x1 = x_inicio + columna * ancho_celda + 7
+            x2 = x_inicio + (columna + 2) * ancho_celda + ancho_celda - 7
+            y_superior = y_inicio + 6
+            y_inferior = y_inicio + 2 * alto_celda + alto_celda - 6
+            self.canvas_sarrus.create_line(
+                x1, y_superior, x2, y_inferior,
+                fill=color_principal, width=2, arrow=tkinter.LAST
+            )
+            self.canvas_sarrus.create_line(
+                x1, y_inferior, x2, y_superior,
+                fill=color_secundaria, width=2, arrow=tkinter.LAST
+            )
+
+        for fila in range(3):
+            for columna in range(5):
+                centro_x = x_inicio + (columna + 0.5) * ancho_celda
+                centro_y = y_inicio + (fila + 0.5) * alto_celda
+                valor = valores[fila][columna]
+                fondo_ancho = min(ancho_celda - 6, max(22, len(valor) * 7 + 8))
+                self.canvas_sarrus.create_rectangle(
+                    centro_x - fondo_ancho / 2, centro_y - 9,
+                    centro_x + fondo_ancho / 2, centro_y + 9,
+                    fill="white", outline=""
+                )
+                self.canvas_sarrus.create_text(
+                    centro_x, centro_y, text=valor,
+                    font=("Segoe UI", 9), fill="#2c3e50"
+                )
+
+        x_divisor = x_inicio + 3 * ancho_celda
+        self.canvas_sarrus.create_line(
+            x_divisor, y_inicio - 2,
+            x_divisor, y_inicio + 3 * alto_celda + 2,
+            fill="#34495e", width=2
+        )
+
+        y_leyenda = y_inicio + 3 * alto_celda + 18
+        self.canvas_sarrus.create_line(
+            18, y_leyenda - 4, 36, y_leyenda + 4,
+            fill=color_principal, width=2, arrow=tkinter.LAST
+        )
+        self.canvas_sarrus.create_text(
+            43, y_leyenda, text="Principales: se suman",
+            anchor="w", font=("Segoe UI", 9), fill="#2c3e50"
+        )
+        self.canvas_sarrus.create_line(
+            232, y_leyenda + 4, 250, y_leyenda - 4,
+            fill=color_secundaria, width=2, arrow=tkinter.LAST
+        )
+        self.canvas_sarrus.create_text(
+            257, y_leyenda, text="Secundarias: se restan",
+            anchor="w", font=("Segoe UI", 9), fill="#2c3e50"
+        )
 
 
 # Prueba individual de la interfaz
