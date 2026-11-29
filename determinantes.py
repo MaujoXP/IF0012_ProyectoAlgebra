@@ -89,28 +89,3 @@ class Determinantes:
             "determinante": suma_principal - suma_secundaria,
     }
 
-        #Prueba
-
-if __name__ == "__main__":
-
-    logica = Determinantes()
-
-    pruebas = [
-        ([[2, 1, 3], [4, 5, 6], [7, 8, 9]], -9),
-        ([[1, 0, 0], [0, 1, 0], [0, 0, 1]], 1),
-        ([[1, 2, 3], [1, 2, 3], [4, 5, 6]], 0),
-        ([[0, 2, 3], [4, 0, 6], [7, 8, 0]], 180),
-        ([[-1, 2, 3], [4, -5, 6], [7, 8, -9]], 360),
-        ([[1.5, 2, 0], [0, 3, 4], [5, 0, 2]], 49),
-
-        ]
-
-    for matriz, esperado in pruebas:
-        obtenido = logica.calcular_determinante(matriz)["determinante"]
-        estado = "Ok" if obtenido == esperado else "Falla"
-        print(f"{estado} {matriz} -> {obtenido} (esperado {esperado})")
-
-    print("\nValidaciones:")
-    print(logica.validar_matriz(["1", "2", "3", "4", "", "6", "7", "8", "9"]))
-    print(logica.validar_matriz(["1", "2", "3", "4", "hola", "6", "7", "8", "9"]))
-    print(logica.validar_matriz(["1", "2,5", "-3", "4", "0", "6", "7", "8", "9"]))

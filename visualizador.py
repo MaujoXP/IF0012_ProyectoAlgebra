@@ -25,6 +25,12 @@ class Visualizador:
         self.parent = parent
         self.geometria = Geometria()
         self.punto_pendiente = None      # primer clic de un segmento, None si no hay
+        self.desplazamiento_dibujo = [0, 0]
+        self.desplazamiento_zoom = [0, 0]
+        self.inicio_arrastre_dibujo = None
+        self.ultimo_arrastre_dibujo = None
+        self.arrastre_dibujo_activo = False
+        self.ultimo_arrastre = None
         # el origen queda abajo a la izquierda del canvas (Ox, Oy)
         self.origen_x = self.MARGEN
         self.origen_y = self.ALTO - self.MARGEN
@@ -47,7 +53,11 @@ class Visualizador:
         self.canvas_izq = tk.Canvas(marco_izq, width=self.ANCHO,
                                     height=self.ALTO, bg="white")
         self.canvas_izq.pack()
-        self.canvas_izq.bind("<Button-1>", self.registrar_clic)   # clic izquierdo
+        self.canvas_izq.configure(cursor="fleur")
+        self.canvas_izq.bind("<ButtonPress-1>", self.iniciar_arrastre_dibujo)
+        self.canvas_izq.bind("<B1-Motion>", self.desplazar_plano_dibujo)
+        self.canvas_izq.bind("<ButtonRelease-1>", self.finalizar_interaccion_dibujo)
+        ttk.Label(marco_izq, text="Clic para dibujar; arrastra para recorrer el plano").pack()
 
         # panel derecho: la misma figura pero con el zoom del slider
         marco_der = ttk.LabelFrame(paneles, text="Con zoom")
@@ -55,6 +65,11 @@ class Visualizador:
         self.canvas_der = tk.Canvas(marco_der, width=self.ANCHO,
                                     height=self.ALTO, bg="white")
         self.canvas_der.pack()
+        self.canvas_der.configure(cursor="fleur")
+        self.canvas_der.bind("<ButtonPress-1>", self.iniciar_arrastre)
+        self.canvas_der.bind("<B1-Motion>", self.desplazar_vista)
+        self.canvas_der.bind("<ButtonRelease-1>", self.finalizar_arrastre)
+        ttk.Label(marco_der, text="Arrastra para desplazar la vista").pack()
 
         # los controles van debajo del panel izquierdo (fila 1, columna 0),
         # como pide el enunciado, una fila para el zoom y otra para modo y limpiar
@@ -86,6 +101,8 @@ class Visualizador:
                         value="punto", command=self.cambiar_modo).pack(side="left")
         ttk.Radiobutton(fila_modo, text="Segmento", variable=self.modo,
                         value="segmento", command=self.cambiar_modo).pack(side="left")
+        ttk.Button(fila_modo, text="Centrar vistas",
+                   command=self.centrar_vista).pack(side="left", padx=(8, 0))
         ttk.Button(fila_modo, text="Limpiar",
                    command=self.limpiar_dibujo).pack(side="right")
 
@@ -93,21 +110,83 @@ class Visualizador:
 
     def convertir_a_coordenadas(self, event):
         """ Pasa el clic de píxeles a coordenadas matemáticas con las fórmulas
-        x = (X - Ox) / S   y   y = (Oy - Y) / S. Se redondea a 2 decimales."""
+        x = (X - Ox) / S   y   y = (Oy - Y) / S, teniendo en cuenta el
+        desplazamiento del plano. Se redondea a 2 decimales."""
 
-        x = (event.x - self.origen_x) / self.ESCALA_BASE
-        y = (self.origen_y - event.y) / self.ESCALA_BASE     # en pantalla la Y crece hacia abajo
+        ox = self.origen_x + self.desplazamiento_dibujo[0]
+        oy = self.origen_y + self.desplazamiento_dibujo[1]
+        x = (event.x - ox) / self.ESCALA_BASE
+        y = (oy - event.y) / self.ESCALA_BASE     # en pantalla la Y crece hacia abajo
         return (round(x, 2), round(y, 2))
 
-    def convertir_a_pantalla(self, x, y, factor):
+    def convertir_a_pantalla(self, x, y, factor, desplazamiento=(0, 0)):
         """ Pasa un punto matemático a píxeles aplicando primero el factor de escala:
         X = Ox + (x*k)*S   y   Y = Oy - (y*k)*S. La Y se resta porque en pantalla
-        el eje Y va hacia abajo."""
+        el eje Y va hacia abajo. El desplazamiento solo mueve la vista, no los datos."""
 
         xe, ye = self.geometria.aplicar_escala(x, y, factor)   # la escala la hace geometria
-        X = self.origen_x + xe * self.ESCALA_BASE
-        Y = self.origen_y - ye * self.ESCALA_BASE
+        X = self.origen_x + xe * self.ESCALA_BASE + desplazamiento[0]
+        Y = self.origen_y - ye * self.ESCALA_BASE + desplazamiento[1]
         return (X, Y)
+
+    def iniciar_arrastre(self, event):
+        """Guarda la posición inicial para desplazar el panel derecho."""
+        self.ultimo_arrastre = (event.x, event.y)
+
+    def desplazar_vista(self, event):
+        """Mueve la vista ampliada sin modificar las coordenadas geométricas."""
+        if self.ultimo_arrastre is None:
+            return
+        anterior_x, anterior_y = self.ultimo_arrastre
+        self.desplazamiento_zoom[0] += event.x - anterior_x
+        self.desplazamiento_zoom[1] += event.y - anterior_y
+        self.ultimo_arrastre = (event.x, event.y)
+        self.redibujar()
+
+    def finalizar_arrastre(self, event):
+        self.ultimo_arrastre = None
+
+    def centrar_vista(self):
+        """Restaura la posición de ambos paneles sin cambiar el zoom."""
+        self.desplazamiento_dibujo = [0, 0]
+        self.desplazamiento_zoom = [0, 0]
+        self.inicio_arrastre_dibujo = None
+        self.ultimo_arrastre_dibujo = None
+        self.arrastre_dibujo_activo = False
+        self.ultimo_arrastre = None
+        self.redibujar()
+
+    def iniciar_arrastre_dibujo(self, event):
+        """Inicia un gesto que al soltarse será un clic o un desplazamiento."""
+        self.inicio_arrastre_dibujo = (event.x, event.y)
+        self.ultimo_arrastre_dibujo = (event.x, event.y)
+        self.arrastre_dibujo_activo = False
+
+    def desplazar_plano_dibujo(self, event):
+        """Desplaza el plano izquierdo sin modificar los puntos guardados."""
+        if self.ultimo_arrastre_dibujo is None:
+            return
+
+        inicio_x, inicio_y = self.inicio_arrastre_dibujo
+        if (not self.arrastre_dibujo_activo
+                and abs(event.x - inicio_x) < 3
+                and abs(event.y - inicio_y) < 3):
+            return
+
+        anterior_x, anterior_y = self.ultimo_arrastre_dibujo
+        self.desplazamiento_dibujo[0] += event.x - anterior_x
+        self.desplazamiento_dibujo[1] += event.y - anterior_y
+        self.ultimo_arrastre_dibujo = (event.x, event.y)
+        self.arrastre_dibujo_activo = True
+        self.redibujar()
+
+    def finalizar_interaccion_dibujo(self, event):
+        """Registra un punto al soltar si el gesto no desplazó el plano."""
+        if not self.arrastre_dibujo_activo:
+            self.registrar_clic(event)
+        self.inicio_arrastre_dibujo = None
+        self.ultimo_arrastre_dibujo = None
+        self.arrastre_dibujo_activo = False
 
     def registrar_clic(self, event):
         """ Se ejecuta cada vez que se hace clic en el panel izquierdo. Convierte
@@ -151,11 +230,12 @@ class Visualizador:
             self.punto_pendiente = None
             self.etiqueta_estado.config(text="Segmento creado.")
 
-    def dibujar_ejes(self, canvas, factor=1.0):
+    def dibujar_ejes(self, canvas, factor=1.0, desplazamiento=(0, 0)):
         """ Dibuja la cuadrícula, los números y los ejes. Con zoom la cuadrícula
         también se escala, así 1 unidad mide S*factor píxeles."""
 
-        ox, oy = self.origen_x, self.origen_y
+        ox = self.origen_x + desplazamiento[0]
+        oy = self.origen_y + desplazamiento[1]
         s = self.ESCALA_BASE * factor
         paso = 1 if s >= 24 else 2     # si las unidades quedan muy juntas, un número sí y uno no
 
@@ -182,25 +262,27 @@ class Visualizador:
         canvas.create_line(ox, oy, ox, 5, width=2, arrow=tk.LAST)
         canvas.create_text(ox - 10, oy + 12, text="O", font=("Arial", 9, "bold"))
 
-    def dibujar_puntos(self, canvas, puntos, factor):
+    def dibujar_puntos(self, canvas, puntos, factor, desplazamiento=(0, 0)):
         """ Recorre la lista de puntos y dibuja cada uno como un círculo rojo con
         sus coordenadas originales al lado."""
 
         for (x, y) in puntos:
-            X, Y = self.convertir_a_pantalla(x, y, factor)
+            X, Y = self.convertir_a_pantalla(x, y, factor, desplazamiento)
             canvas.create_oval(X - 4, Y - 4, X + 4, Y + 4,
                                fill="red", outline="darkred")
             canvas.create_text(X + 8, Y - 10,
                                text=f"({x:g}, {y:g})",
                                font=("Arial", 8), anchor="w")
 
-    def dibujar_segmentos(self, canvas, segmentos, factor):
+    def dibujar_segmentos(self, canvas, segmentos, factor, desplazamiento=(0, 0)):
         """ Recorre la lista de segmentos y dibuja cada uno como una línea azul
         entre sus dos extremos."""
 
         for (p1, p2) in segmentos:
-            X1, Y1 = self.convertir_a_pantalla(p1[0], p1[1], factor)
-            X2, Y2 = self.convertir_a_pantalla(p2[0], p2[1], factor)
+            X1, Y1 = self.convertir_a_pantalla(
+                p1[0], p1[1], factor, desplazamiento)
+            X2, Y2 = self.convertir_a_pantalla(
+                p2[0], p2[1], factor, desplazamiento)
             canvas.create_line(X1, Y1, X2, Y2, fill="blue", width=2)
 
     def redibujar(self):
@@ -210,13 +292,17 @@ class Visualizador:
 
         puntos = self.geometria.obtener_puntos()
         segmentos = self.geometria.obtener_segmentos()
-        paneles = [(self.canvas_izq, 1.0),
-                   (self.canvas_der, self.geometria.factor_escala)]
-        for canvas, factor in paneles:
+        paneles = [(self.canvas_izq, 1.0,
+                    tuple(self.desplazamiento_dibujo)),
+                   (self.canvas_der, self.geometria.factor_escala,
+                    tuple(self.desplazamiento_zoom))]
+        for canvas, factor, desplazamiento in paneles:
             canvas.delete("all")
-            self.dibujar_ejes(canvas, factor)
-            self.dibujar_segmentos(canvas, segmentos, factor)   # primero las líneas
-            self.dibujar_puntos(canvas, puntos, factor)         # los puntos van encima
+            self.dibujar_ejes(canvas, factor, desplazamiento)
+            self.dibujar_segmentos(
+                canvas, segmentos, factor, desplazamiento)   # primero las líneas
+            self.dibujar_puntos(
+                canvas, puntos, factor, desplazamiento)       # los puntos van encima
 
     def cambiar_zoom(self, valor):
         """ Se ejecuta cuando se mueve el slider. El valor llega como texto entre

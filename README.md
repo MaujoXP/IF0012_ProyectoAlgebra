@@ -11,9 +11,11 @@ La aplicación permite representar puntos y segmentos en el primer cuadrante del
 ### Visualizador geométrico
 - Representación de puntos en el primer cuadrante del plano cartesiano.
 - Creación y visualización de segmentos entre puntos.
+- Desplazamiento del panel de dibujo para acceder a coordenadas mayores.
 - Aplicación de transformaciones de escala.
 - Visualización simultánea de los elementos originales y transformados.
 - Ajuste de escala mediante un control deslizante.
+- Desplazamiento de ambos paneles mediante arrastre.
 - Limpieza del área de visualización.
 
 ### Calculadora de determinantes
@@ -71,7 +73,6 @@ No se requiere la instalación de bibliotecas matemáticas externas para las fun
 python main.py
 ```
 
-<<<<<<< HEAD
 Si `tkinter` no está instalado: en Windows y macOS viene con el instalador oficial
 de Python; en Ubuntu/Debian use `sudo apt install python3-tk`.
 
@@ -81,7 +82,9 @@ de Python; en Ubuntu/Debian use `sudo apt install python3-tk`.
   dos pestañas e instancia `Visualizador(parent)` y `VistaDeterminantes(parent)`.
   No manipula los datos de esos componentes.
 - **Geometria / Visualizador**: guarda los datos originales (no se mutan al hacer
-  zoom). Panel izquierdo con factor 1 y panel derecho con factor `k` (0.5 a 3.0).
+  zoom). El plano del panel izquierdo se puede arrastrar para dibujar en
+  coordenadas mayores; el panel derecho también se puede arrastrar para recorrer
+  la vista ampliada. «Centrar vistas» restaura ambos paneles sin cambiar el zoom.
 - **Determinantes / VistaDeterminantes**: la lógica devuelve un diccionario con
   productos, sumas y determinante; la vista solo lo muestra.
 
@@ -93,19 +96,13 @@ Pruebas manuales acordadas (ver sección 10 del plan técnico):
   anteriores; zoom 0.5/1.0/2.0; clic fuera del primer cuadrante no registra; limpiar
   vacía listas y paneles.
 - Determinantes: `[[2,1,3],[4,5,6],[7,8,9]]` → -9; identidad → 1; filas iguales → 0;
-  `[[0,2,3],[4,0,6],[7,8,0]]` → 336; `[[-1,2,3],[4,-5,6],[7,8,-9]]` → -48;
-  `[[1.5,2,0],[0,3,4],[5,0,2]]` → 9; campo vacío y texto inválido muestran mensaje.
+  `[[0,2,3],[4,0,6],[7,8,0]]` → 180; `[[-1,2,3],[4,-5,6],[7,8,-9]]` → 360;
+  `[[1.5,2,0],[0,3,4],[5,0,2]]` → 49; campo vacío y texto inválido muestran mensaje.
 - Integración: ambas pestañas, redimensionado de la ventana y ejecución desde `main.py`.
 
 ## Entrega
 
 Domingo 29 de noviembre de 2026, 3:00 p. m.
-=======
-En algunos sistemas puede ser necesario utilizar:
-
-```bash
-python3 main.py
-```
 
 ## Integrantes
 
@@ -118,4 +115,3 @@ python3 main.py
 IF0012 - Álgebra Lineal
 
 **Proyecto académico.**
->>>>>>> 63334caa392c1acb58b96afee82320f6bfc5b3ef
